@@ -1,0 +1,132 @@
+﻿body {
+}
+/*###################################################################################################################################################################*@ @*###################################################################################################################################################################*/
+
+/* Style the navigation bar */
+.navbar {
+    background-color: #333;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 20px;
+    position: fixed;
+    top: 0px; /* Adjust top position to make room for the header */
+    left: 0;
+    width: 100%;
+    z-index: 1000; /* Ensure navbar is below header */
+    height: 30px;
+}
+
+    /* Style the links inside the navigation bar */
+    .navbar button {
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s, color 0.3s;
+    }
+        .navbar button:disabled {
+            background-color: black; /* Gray background */
+            cursor: no-drop; /* Default cursor */
+        }
+
+.notHere {
+    background-color: #555;
+    color: white;
+}
+
+/* Change color on hover */
+.navbar button:hover {
+    background-color: #ddd;
+    color: black;
+}
+
+.here_onNavBar {
+    background-color: #F2F2F2;
+    color: black;
+}
+/*###################################################################################################################################################################*@ @*###################################################################################################################################################################*/
+/* Styles for footer section */
+.footer {
+    padding: 10px;
+    text-align: center;
+    background-color: black;
+    color: white;
+    font-size: 30px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
+/* Styles for main content */
+.main-content {
+    padding-top: 40px; /* Adjust as needed to ensure content is below the header */
+    padding-bottom: 80px; /* Adjust as needed to ensure content is above the footer */
+    margin-top: 10px; /* Add top margin to create space below header */
+    margin-bottom: 40px; /* Add bottom margin to create space above footer */
+}
+
+
+/*###################################################################################################################################################################*@ @*###################################################################################################################################################################*/
+/* Game page link container styles */
+.game-page-link-container {
+    position: fixed; /* Set position to fixed */
+    bottom: 70px; /* Set bottom position */
+    right: 5.5%; /* Set left position */
+    text-align: center; /* Center-align text */
+    z-index: 999; /* Ensure it's above other content */
+}
+
+.game-page-link-content {
+    background-color: #F2F2F2; /* Set background color */
+    padding: 10px; /* Set padding */
+    border-radius: 10px; /* Add border radius */
+    display: inline-block; /* Display as inline-block */
+}
+
+.game-page-link {
+    display: inline-block; /* Display as inline-block */
+    padding: 10px 20px; /* Set padding */
+    background-color: #3480c0; /* Set background color */
+    color: white; /* Set text color */
+    text-decoration: none; /* Remove underline */
+    border-radius: 5px; /* Add border radius */
+    transition: transform 0.4s ease, color 0.4s ease, background-color 0.4s ease; /* Add transition for smooth transform and hover effect */
+}
+
+    .game-page-link span {
+        display: inline-block; /* Display as inline-block */
+        transition: transform 0.7s ease; /* Add transition for smooth transform */
+    }
+
+    .game-page-link:hover {
+        color: black; /* Change text color on hover */
+        background-color: #67a9e0; /* Change background color on hover */
+    }
+
+        .game-page-link:hover span {
+            transform: rotate(180deg); /* Rotate 360 degrees on hover */
+        }
+
+
+
+
+/*###################################################################################################################################################################*@ @*###################################################################################################################################################################*/
+
+/* Filtered countries info styles */
+.count-info {
+    position: fixed; /* Set position to fixed */
+    bottom: 70px; /* Set bottom position */
+    left: 7.5%; /* Set left position */
+    transform: translateX(-50%); /* Center horizontally */
+    background-color: #F2F2F2; /* Set background color */
+    padding: 5px; /* Set padding */
+    border-radius: 10px; /* Add border radius */
+}
+
+    .count-info b {
+        font-size: 15px; /* Set font size */
+    }
+
+/*###################################################################################################################################################################*@ @*###################################################################################################################################################################*/

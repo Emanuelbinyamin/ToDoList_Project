@@ -1,0 +1,437 @@
+﻿@page "/"
+@using ToDoLIst.Model
+@using ToDoLIst.Blazor.Services
+@inject ToDoService ToDoService
+<link href="css/stylesheet.css" rel="stylesheet" />
+<link href="css/structure.css" rel="stylesheet" />
+<title>To-Do-list</title>|
+
+@*###################################################################################################################################################################*@
+<!--  🕥  ✔️  ❗️   ✏️  💖   🔗  📌 🗑️    -->
+
+<div class="navbar">
+    <button @onclick='() => change_li_acurrding("Current")' class=@(chosen_navBar == "Current" ? "here_onNavBar" : "notHere")>Current</button>
+    <button @onclick='() => change_li_acurrding("Completed")' class="@(chosen_navBar == "Completed" ? "here_onNavBar" : "notHere")" disabled="@(isEditing)">Completed</button>
+</div>
+
+
+<div class="main-content">
+
+    @if (items != null)
+    {
+
+        <div>
+            <ul class="todo-list">
+                @for (int i = 0; i < items.Count; i++)
+                {
+                    ToDoItem item = items[i];
+                    if (!isEditing)//i have done 2 li, because i dont wont all abilities in the 2 forms, but i started from 1, so it will have common things like classs, style, some conditions .
+                    {
+                        <li class="todo-item @(((action == "Update" && id_updating==item.Id) ? "update_border" : "" ))"
+                            style="@(item.IsComplete && chosen_navBar  == "Completed"  ? "display:none" : "" )
+                        @(!item.IsComplete && chosen_navBar == "Current"  ? "" : "display:none" )">
+
+                            <div class="todo-content">
+                                <!-- Checkbox input for marking task as complete -->
+                                <input type="checkbox" @bind="item.IsComplete" @onclick="() => CompleteClick(item)" class="custom-checkbox" />
+                                <span class="todo-description">
+                                    <!-- Description of the task -->
+                                    <span class="@((item.IsComplete ? "line-through" : ""))"> @item.Description</span>
+                                    <!-- Icon for editing task -->
+                                    <span class="edit-task" @onclick="() => UpdateTask_accure(item)"><span>✏️</span></span>
+                                </span>
+                            </div>
+
+                            <div class="todo-actions">
+                                <span class="todo-date"> @(item.IsComplete ? $"Finished: {item.End.ToString("dd / MM")}" : $"Added: {item.Start.ToString("dd / MM")}") </span>
+                                <span class="todo-status"><b class="@((item.IsComplete ? "completed" : "pending"))">@((item.IsComplete ? "Completed" : "Pending"))</b></span>
+                                <span @onclick="() => DeleteTask(item.Id)">🗑️</span>
+                            </div>
+
+                        </li>
+                    }
+                    else if (isEditing)
+                    {
+                        <li @onclick="() => ChooseItemToEdit(item)" class="todo-item @(i == id_toMove ? "update_border" : "")">
+                            @*   *@
+
+                            <div class="todo-content">
+                                <span class="todo-description">
+                                    <!-- Description of the task -->
+                                    <span class="@((item.IsComplete ? "line-through" : ""))"> @item.Description</span>
+                                </span>
+                            </div>
+
+                            <div class="todo-actions">
+                                <span class="todo-date"> @(item.IsComplete ? $"Finished: {item.End.ToString("dd / MM")}" : $"Added: {item.Start.ToString("dd / MM")}") </span>
+                                <span class="todo-status"><b class="@((item.IsComplete ? "completed" : "pending"))">@((item.IsComplete ? "Completed" : "Pending"))</b></span>
+                            </div>
+
+                        </li>
+                    }
+                }
+
+            </ul>
+
+        </div>
+
+        @*###################################################################################################################################################################*@
+        @if (chosen_navBar == "Current" && !isEditing)
+        {
+            <div class="todo-input-container">
+                <span class="todo-input-label"><b>Description:</b></span>
+                <input type="text" class="todo-input-field" placeholder="Task description" @bind="description_ToAdd" />
+
+                <div class="todo-button-container">
+                    <button class="todo-add-button button" @onclick="() => AddTask(description_ToAdd)">❗️ Add ❗️</button>
+                    <button class="todo-update-button button" @onclick="() => UpdateTask(id_updating,description_ToAdd)" disabled="@(action == "Add")">✔️Update📌</button>
+                </div>
+            </div>
+            @*###################################################################################################################################################################*@
+
+            <div class="todo-error-container">
+                <span class="todo-error-message">@noTask</span>
+            </div>
+
+
+        }
+        else if (isEditing)
+        {
+            @**************************************************************************************************@
+
+            <div class="container">
+                <div class="button-container" title="press the list to choose what to move!">
+                    <button @onclick="()=>MoveUp(id_toMove)" class="custom-button up" disabled="@(!CanMoveUp())">up ⬆️</button>
+                    <button @onclick="()=>MoveDown(id_toMove)" class="custom-button down" disabled="@(!CanMoveDown())">down ⬇️</button>
+                </div>
+                <p class="custom-paragraph">@new_msg</p>
+            </div>
+
+            @**************************************************************************************************@
+
+        }
+
+        @*###################################################################################################################################################################*@
+
+        <div class="game-page-link-container" title="Get your Tasks remembered!!">
+            <div class="game-page-link-content">
+                @if (!isEditing)
+                {
+                    <button class="game-page-link" @onclick="Edit" disabled="@(isEditing)">Edit <span> 🔗</span></button>
+                    @*###################################################################################################################################################################*@
+
+                    <div class="count-info">
+                        Number of <b>@chosen_navBar</b> Tasks: @chosen_count
+                        <hr />
+                    </div>
+
+                    @**************************************************************************************************@
+                }
+                else if (isEditing)
+                {
+                    <button class="game-page-link" @onclick="Finish" disabled="@(!isEditing)">✔️ Finish <span> 🔗</span></button>
+                }
+            </div>
+            <hr />
+        </div>
+        @**************************************************************************************************@
+    }
+
+    @*###################################################################################################################################################################*@
+
+    else
+    {
+        <p class="loading-text">
+            🕥 .. Loading.. 💖
+        </p>
+    }
+
+</div>
+
+
+<div class="footer">To-DO</div>
+
+<!--  סוף המבנה  -->
+@*###################################################################################################################################################################*@
+@*###################################################################################################################################################################*@
+
+@code {
+    private bool finish_Editing = false;
+    private bool isEditing = false;
+    private int id_toMove = -1;
+    private int selectedItemId = -1;
+    private async void ChooseItemToEdit(ToDoItem item)
+    {
+        if (isEditing)
+        {
+            id_toMove = item.Id;
+            await InvokeAsync(StateHasChanged);
+        }
+
+    }
+
+    private bool CanMoveDown()
+    {
+        return isEditing && (id_toMove < items.Count - 1 && id_toMove != -1);
+    }
+    private bool CanMoveUp()
+    {
+        return isEditing && (id_toMove > 0);
+    }
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private async void MoveUp(int id)
+    {
+        id_toMove -= 1;
+
+        await ToDoService.MoveUp(id);
+        items = await ToDoService.Read();
+
+        await InvokeAsync(StateHasChanged); // Manually trigger UI update
+    }
+    private async void MoveDown(int id)
+    {
+        id_toMove += 1;
+
+        await ToDoService.MoveDown(id);
+        items = await ToDoService.Read();
+
+        await InvokeAsync(StateHasChanged); // Manually trigger UI update
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private async void Finish()
+    {
+        id_toMove = -1;
+        isEditing = false;
+        finish_Editing = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async void Edit()
+    {
+        action = "Add";// when come back, wont see in still update, because nort finishing to update..
+        noTask = "";
+        description_ToAdd = "";
+        id_updating = -1;// wont display twice the border(vlass), if he pressed the pencil, without editing and then edit...
+        id_toMove = -1; // he will see where he is, and could change, just to make it clear, and also to re-asign it to 0, so next time wont start from last time..
+        isEditing = true;
+        finish_Editing = false;
+        chosen_navBar = "Current";//edit here
+        await InvokeAsync(StateHasChanged);
+        await Task.Run(() => my_msg("Editing 💖... "));
+    }
+
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private int count_Current = 0;
+    private int count_Completed = 0;
+    private int chosen_count = 0;
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    public async void change_li_acurrding(string chosen_navBar)
+    {
+        noTask = "";
+        this.chosen_navBar = chosen_navBar;
+        if (chosen_navBar == "Current")
+        {
+            chosen_count = count_Current;
+        }
+        else if (chosen_navBar == "Completed")
+        {
+            chosen_count = count_Completed;
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    public async void count_asAdjust()
+    {
+        count_Current = 0;
+        count_Completed = 0;
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (items[i].IsComplete)
+            {
+                count_Completed++;
+            }
+            else if (!items[i].IsComplete)
+            {
+                count_Current++;
+            }
+        }
+        change_li_acurrding(chosen_navBar);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+}
+
+@*###################################################################################################################################################################*@
+@*###################################################################################################################################################################*@
+
+@code
+{
+    // *********    לרוב הפעולות יהיו א-סינכרונית שכן תלויים בשירות א-סינכרוני   ******************
+
+    private string chosen_navBar = "Current";
+    private List<ToDoItem> items;
+    private string description_ToAdd = "";
+    private string noTask = "";
+    private string action = "Add";
+    private int id_updating = -1;
+
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    protected override async Task OnInitializedAsync()
+    {
+        items = await ToDoService.Read();
+        count_asAdjust();
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private async Task CompleteClick(ToDoItem item)
+    {
+        noTask = "";
+        // Toggle the completion status of the task
+        item.IsComplete = !item.IsComplete;
+        count_asAdjust();
+        // Update the completion status in the database using the ToDoService
+        await ToDoService.SetCompleted(item.Id, item.IsComplete);
+
+        // Manually trigger UI update only if necessary
+        // Check if the UI needs to be updated
+        if (items != null)
+        {
+            // Find the index of the modified item in the list
+            int index = items.FindIndex(i => i.Id == item.Id);
+            if (index != -1)
+            {
+                // Update the item in the list
+                items[index] = item;
+
+                // Manually trigger UI update
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private async void AddTask(string description)
+    {
+
+        if (description == "")
+        {
+            noTask = "you need to add a Task";
+            await InvokeAsync(StateHasChanged);
+        }
+        else
+        {
+            action = "Add";
+            id_updating = 0;
+            noTask = "";
+            await ToDoService.Create(description);
+            items = await ToDoService.Read();
+            description_ToAdd = ""; // Clear the input field immediately after adding the task
+            await InvokeAsync(StateHasChanged); // Manually trigger UI update
+            count_asAdjust();
+        }
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private async void UpdateTask_accure(ToDoItem item)
+    {
+        if (item.IsComplete)
+        {
+            noTask = "you need to go to the Current or uncomlite the Task";
+        }
+        else
+        {
+            noTask = "";
+            action = "Update";
+            id_updating = item.Id;
+            // Find the task with the given id
+            ToDoItem taskToUpdate = items.FirstOrDefault(i => i.Id == item.Id);
+            if (taskToUpdate != null)
+            {
+                // Set the description in the input field
+                description_ToAdd = taskToUpdate.Description;
+            }
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+
+
+    private async void UpdateTask(int id, string description)
+    {
+        if (description == "")
+        {
+            noTask = "you need to add the new Task";
+            await InvokeAsync(StateHasChanged);
+        }
+        else
+        {
+            noTask = "";
+            await ToDoService.Update(id, description);
+            items = await ToDoService.Read();
+            description_ToAdd = ""; // Clear the input field immediately after adding the task
+            action = "Add";// נחזור בחזרה לאפשרות של הוספה
+            await InvokeAsync(StateHasChanged); // Manually trigger UI update
+        }
+    }
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+    private async void DeleteTask(int id)
+    {
+        action = "Add";// if it was in the update process, to make sure...
+        await ToDoService.Delete(id);
+        items = await ToDoService.Read();
+
+        count_asAdjust();
+        await InvokeAsync(StateHasChanged); // Manually trigger UI update
+    }
+
+    /*@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@*/
+
+}
+
+@*###################################################################################################################################################################*@
+@*###################################################################################################################################################################*@
+
+@code {
+    //animation
+
+    private string new_msg = "";
+    public async Task my_msg(string msg)//פעולה שמציגה אות אחרנ אות מהקלט שלה עד שיסתיים החיבור
+    {
+        new_msg = "";
+        for (int i = 0; i < msg.Length; i++)
+        {
+            if (finish_Editing)
+            {
+                break;
+            }
+            new_msg += msg[i];
+            await InvokeAsync(StateHasChanged);
+            Thread.Sleep(220);
+        }
+        new_msg = "";
+
+        await InvokeAsync(StateHasChanged);
+        if (!finish_Editing)
+        {
+            await my_msg(msg);
+        }
+    }
+
+}
